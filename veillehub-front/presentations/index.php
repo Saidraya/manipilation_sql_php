@@ -1,3 +1,20 @@
+<?php
+
+require __DIR__ . "/../database.php";
+require __DIR__ . "/../phpsessid.php";
+$msg = "";
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["delet"])){
+    $id =  (int) $_POST['id'];
+    // try {
+    $sql= $pdo->prepare("DELETE FROM presentations WHERE id = :id");
+    $stmt =$sql->execute(["id"=>$id]); 
+    $_SESSION["msg"] = "apprenant deleted succesfully.";
+    header('location: index.php');
+    exit;
+}
+$presentations = $pdo->query("SELECT presentations.*, apprenants.nom, apprenants.prenom, sujets.titre FROM presentations INNER JOIN apprenants ON presentations.apprenant_id = apprenants.id INNER JOIN sujets ON presentations.sujet_id = sujets.id;");
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -16,6 +33,7 @@
             <a href="../sujets/index.php">Sujets</a>
             <a href="../apprenants/index.php">Apprenants</a>
             <a href="../presentations/index.php">Présentations</a>
+            <a href="/logout.php">Se déconnecter</a>
         </nav>
     </div>
 </header>
@@ -30,7 +48,13 @@
 </div>
 
 <!-- Message de succès -->
-<div class="alert alert-success">La présentation a bien été enregistrée.</div>
+ <?php if(isset($_SESSION["msg"])):?>
+<div class="alert alert-success" class="text-green-500" >
+        <?=htmlspecialchars($_SESSION["msg"])?>
+    </div>
+    <?php unset($_SESSION["msg"]);?>
+    <?php endif ?>
+<!-- <div class="alert alert-success">La présentation a bien été enregistrée.</div> -->
 
 <!-- Tableau des présentations -->
 <section class="card table-wrap">
@@ -46,34 +70,22 @@
             </tr>
         </thead>
         <tbody>
+            <?php foreach($presentations as $app):?>
             <tr>
-                <td>15/12/2026</td>
-                <td>Salma Idrissi</td>
-                <td>Docker pour les débutants</td>
-                <td><span class="badge badge-green">17 / 20</span></td>
-                <td>Démo claire, très bonne gestion du temps.</td>
+                <td><?= $app["date_presentation"]?></td>
+                <td><?= $app["prenom"] . " " . $app["nom"]?></td>
+                <td><?= $app["titre"]?></td>
+                <td><span class="badge badge-green"><?= $app["note"]?></span></td>
+                <td><?= $app["feedback"]?></td>
                 <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../presentations/edit.php?id=1">Noter</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="1">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
+                    <a class="btn btn-light btn-sm" href="../presentations/edit.php?id=<?=$app["id"]?>">Noter</a>
+                    <form method="post" action="index.php">
+                        <input type="hidden" name="id" value="<?= $app["id"]?>">
+                        <button class="btn btn-danger btn-sm" type="submit" name="delet">Supprimer</button>
                     </form>
                 </td>
             </tr>
-            <tr>
-                <td>22/12/2026</td>
-                <td>Yassine Amrani</td>
-                <td>Les jointures SQL</td>
-                <td><span class="badge badge-amber">Pas encore notée</span></td>
-                <td class="empty">—</td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../presentations/edit.php?id=2">Noter</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="2">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
+            <?php endforeach;?>
         </tbody>
     </table>
 </section>
