@@ -22,7 +22,6 @@ if($_SERVER["REQUEST_METHOD"] === "POST" ){
     $s = $pdo->prepare("SELECT email from apprenants where email = :email AND id != :id");
     $s->execute(["email"=> $email, "id"=>$id]);
     $check = $s->fetchColumn();
-
     if($check){
         $arr_error["email_check"] = "this email already exist.";}
      if (empty($classe)) {
